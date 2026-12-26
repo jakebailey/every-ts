@@ -30,7 +30,7 @@
         "@dprint/json": "0.28.3",
         "@dprint/markdown": "0.31.1",
         "@dprint/typescript": "0.104.2",
-        "@tsconfig/node22": "^22.0.8",
+        "@tsconfig/node24": "^24.0.0",
         "@types/node": "^22.20.8",
         "@types/semver": "^7.8.0",
         "dprint": "^0.67.2",
