@@ -16,6 +16,7 @@ import {
 } from "./common.js";
 import { runInNode } from "./fnm.js";
 import { ensureRepo, resetTypeScript } from "./git.js";
+import { getGoEnv } from "./go.js";
 
 function getExecutableName(name: string) {
     if (process.platform === `win32`) {
@@ -25,8 +26,19 @@ function getExecutableName(name: string) {
     return name;
 }
 
-async function getBuildCommand() {
-    const dir = await fs.promises.readdir(tsDir);
+export function isGoTypeScript() {
+    return fs.existsSync(path.join(tsDir, `tsc`, `go.mod`));
+}
+
+function getProjectDir() {
+    if (isGoTypeScript() && fs.existsSync(path.join(tsDir, `tsc`, `Herebyfile.mjs`))) {
+        return path.join(tsDir, `tsc`);
+    }
+    return tsDir;
+}
+
+async function getBuildCommand(projectDir: string) {
+    const dir = await fs.promises.readdir(projectDir);
     let name;
     if (dir.some((v) => v.includes(`Herebyfile`))) {
         name = `hereby`;
@@ -46,24 +58,25 @@ async function getCommitDate() {
     return stdout;
 }
 
-function hasPackageLock() {
-    return fs.existsSync(path.join(tsDir, `package-lock.json`));
+function hasPackageLock(projectDir: string) {
+    return fs.existsSync(path.join(projectDir, `package-lock.json`));
 }
 
-async function getPackageManagerCommand() {
-    const packageJsonContents = await fs.promises.readFile(path.join(tsDir, `package.json`), `utf8`);
+async function getPackageManagerCommand(projectDir: string) {
+    const packageJsonContents = await fs.promises.readFile(path.join(projectDir, `package.json`), `utf8`);
     const packageJson = JSON.parse(packageJsonContents);
     const packageManager = packageJson?.packageManager;
-    if (packageManager) {
-        return [getExecutableName(`npx`), packageManager];
+    if (typeof packageManager === `string`) {
+        const spec = packageManager.split(`+`)[0];
+        return [getExecutableName(`npx`), `--yes`, spec];
     }
     return [getExecutableName(`npm`)];
 }
 
-async function tryInstall() {
-    const packageManagerCommand = await getPackageManagerCommand();
+async function tryInstall(projectDir: string, nodeVersion: string) {
+    const packageManagerCommand = await getPackageManagerCommand(projectDir);
 
-    if (hasPackageLock()) {
+    if (hasPackageLock(projectDir)) {
         let oldHash: string;
         try {
             oldHash = await fs.promises.readFile(nodeModulesHashPath, `utf8`);
@@ -71,23 +84,23 @@ async function tryInstall() {
             oldHash = ``;
         }
 
-        const newHash = await hashFile(path.join(tsDir, `package-lock.json`));
-        if (oldHash === newHash) {
+        const newHash = await hashFile(path.join(projectDir, `package-lock.json`));
+        if (oldHash === newHash && fs.existsSync(path.join(projectDir, `node_modules`))) {
             return;
         }
 
         // TODO: remember previous package-lock.json hash and skip?
         try {
-            await runInNode(`20`, [...packageManagerCommand, `ci`], { cwd: tsDir });
+            await runInNode(nodeVersion, [...packageManagerCommand, `ci`], { cwd: projectDir });
             await fs.promises.writeFile(nodeModulesHashPath, newHash, `utf8`);
             return;
         } catch {}
     }
 
     await rimraf(nodeModulesHashPath);
-    await rimraf(path.join(tsDir, `node_modules`));
+    await rimraf(path.join(projectDir, `node_modules`));
     const commitDate = await getCommitDate();
-    await runInNode(`20`, [...packageManagerCommand, `install`, `--before=${commitDate}`], { cwd: tsDir });
+    await runInNode(nodeVersion, [...packageManagerCommand, `install`, `--before=${commitDate}`], { cwd: projectDir });
 }
 
 const badLocales = [
@@ -115,22 +128,37 @@ async function fixBuild() {
     }
 }
 
-const buildFuncs = [
+const jsBuildFuncs = [
     async () => {
-        const buildCommand = await getBuildCommand();
+        const buildCommand = await getBuildCommand(tsDir);
         await runInNode(`20`, [buildCommand, `local`], { cwd: tsDir });
         await runInNode(`20`, [buildCommand, `LKG`], { cwd: tsDir });
     },
     async () => {
-        const buildCommand = await getBuildCommand();
+        const buildCommand = await getBuildCommand(tsDir);
         await runInNode(`8`, [buildCommand, `local`], { cwd: tsDir });
         await runInNode(`8`, [buildCommand, `LKG`], { cwd: tsDir });
     },
 ];
 
-async function tryBuildFns() {
+async function buildGo(projectDir: string) {
+    const goEnv = await getGoEnv();
+    const buildCommand = await getBuildCommand(projectDir);
+    await resetTypeScript(`node_modules`);
+    await runInNode(`24`, [buildCommand, `local`], {
+        cwd: projectDir,
+        env: { ...goEnv, CI: `1` },
+    });
+}
+
+async function tryBuildFns(projectDir: string) {
+    if (isGoTypeScript()) {
+        await buildGo(projectDir);
+        return;
+    }
+
     let lastError: unknown;
-    for (const fn of buildFuncs) {
+    for (const fn of jsBuildFuncs) {
         try {
             try {
                 await resetTypeScript(`node_modules`, `built`);
@@ -165,11 +193,14 @@ async function ensureBuiltWorker() {
 
     console.log(`Building TypeScript...`);
 
+    const projectDir = getProjectDir();
+    const nodeVersion = isGoTypeScript() ? `24` : `20`;
+
     let succeeded = false;
     try {
-        if (!hasPackageLock() && fs.existsSync(path.join(tsDir, `node_modules`))) {
+        if (!hasPackageLock(projectDir) && fs.existsSync(path.join(projectDir, `node_modules`))) {
             try {
-                await tryBuildFns();
+                await tryBuildFns(projectDir);
                 succeeded = true;
                 return true;
             } catch {
@@ -177,8 +208,8 @@ async function ensureBuiltWorker() {
             }
         }
 
-        await tryInstall();
-        await tryBuildFns();
+        await tryInstall(projectDir, nodeVersion);
+        await tryBuildFns(projectDir);
         succeeded = true;
         return true;
     } finally {
@@ -195,7 +226,11 @@ export async function ensureBuilt() {
         const didBuild = await ensureBuiltWorker();
         if (didBuild) {
             const paths = getPaths();
-            await execa(`node`, [paths.tsc, `--version`], { stdout: `ignore` }); // TODO: needed?
+            if (paths.isNative) {
+                await execa(paths.tsc, [`--version`], { stdout: `ignore` });
+            } else {
+                await execa(`node`, [paths.tsc, `--version`], { stdout: `ignore` }); // TODO: needed?
+            }
 
             await rimraf(binDir);
             await fs.promises.mkdir(binDir, { recursive: true });
@@ -203,7 +238,9 @@ export async function ensureBuilt() {
             const tsserverBin = path.join(binDir, `tsserver`);
 
             await cmdShimIfExists(paths.tsc, tscBin);
-            await cmdShimIfExists(paths.tsserver, tsserverBin);
+            if (paths.tsserver) {
+                await cmdShimIfExists(paths.tsserver, tsserverBin);
+            }
             console.log(`TypeScript built successfully!`);
         }
     } catch (e) {
@@ -213,6 +250,19 @@ export async function ensureBuilt() {
 }
 
 export function getPaths() {
+    if (isGoTypeScript()) {
+        const baseDir = path.join(getProjectDir(), `built`, `local`);
+        const ext = process.platform === `win32` ? `.exe` : ``;
+        const tscPath = path.join(baseDir, `tsc${ext}`);
+        const tsgoPath = path.join(baseDir, `tsgo${ext}`);
+        return {
+            baseDir,
+            tsc: fs.existsSync(tscPath) ? tscPath : tsgoPath,
+            tsserver: undefined,
+            isNative: true,
+        };
+    }
+
     const baseDir = fs.existsSync(path.join(tsDir, `lib`, `tsc.js`))
         ? path.join(tsDir, `lib`)
         : path.join(tsDir, `bin`);
@@ -221,5 +271,6 @@ export function getPaths() {
         baseDir,
         tsc: path.join(baseDir, `tsc.js`),
         tsserver: path.join(baseDir, `tsserver.js`),
+        isNative: false,
     };
 }

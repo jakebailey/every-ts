@@ -15,8 +15,10 @@ export class Tsc extends BaseCommand {
 
     override async executeOrThrow(): Promise<number | void> {
         await ensureBuilt();
-        const { tsc } = getPaths();
-        const result = await execa(`node`, [tsc, ...this.args], { stdio: `inherit`, reject: false });
+        const { tsc, isNative } = getPaths();
+        const result = isNative
+            ? await execa(tsc, this.args, { stdio: `inherit`, reject: false })
+            : await execa(`node`, [tsc, ...this.args], { stdio: `inherit`, reject: false });
         return result.exitCode;
     }
 }

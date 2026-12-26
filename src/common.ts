@@ -13,6 +13,7 @@ const packageRoot = path.resolve(__dirname, `..`);
 const dataDir = path.join(packageRoot, `.data`);
 export const tsDir = path.join(dataDir, `TypeScript`);
 export const fnmDir = path.join(dataDir, `fnm`);
+export const goDir = path.join(dataDir, `go`);
 export const binDir = path.join(dataDir, `bin`);
 export const nodeModulesHashPath = path.join(dataDir, `node_modules.hash`);
 export const buildCommitHashPath = path.join(dataDir, `builtCommit.hash`);
