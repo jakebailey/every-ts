@@ -1,6 +1,6 @@
 {
     "name": "every-ts",
-    "version": "4.0.0",
+    "version": "4.1.0",
     "description": "A CLI to build and bisect any version of TypeScript",
     "keywords": [],
     "repository": "github:jakebailey/every-ts",
