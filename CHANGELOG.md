@@ -1,5 +1,11 @@
 # every-ts
 
+## 4.1.0
+
+### Minor Changes
+
+- 18fdd67: Add support for building and running TypeScript 7+.
+
 ## 4.0.0
 
 ### Major Changes
