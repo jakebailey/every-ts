@@ -5,7 +5,6 @@
     "useTabs": false,
     "typescript": {
         "quoteStyle": "preferDouble",
-        "semiColons": "always",
         "arrowFunction.useParentheses": "force"
     },
     "json": {

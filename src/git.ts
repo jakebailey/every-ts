@@ -296,7 +296,7 @@ async function findRev(rev: string, toHash = false) {
         if (version) {
             const response = await fetch(`https://registry.npmjs.org/typescript/${version}`);
             if (response.ok) {
-                const { gitHead } = (await response.json()) as { gitHead?: string; };
+                const { gitHead } = (await response.json()) as { gitHead?: string };
                 if (gitHead) {
                     console.log(`Resolved ${rev} to ${gitHead}`);
                     return gitHead;
