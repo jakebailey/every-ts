@@ -189,8 +189,8 @@ importers:
         specifier: ^9.0.8
         version: 9.0.8
       adm-zip:
-        specifier: ^0.6.1
-        version: 0.6.1
+        specifier: ^0.7.2
+        version: 0.7.2
       clipanion:
         specifier: 4.0.0-rc.4
         version: 4.0.0-rc.4(typanion@3.14.0)
@@ -744,8 +744,8 @@ packages:
     resolution: {integrity: sha512-PfbYtsZwUMs7YleBJ1XD+BaKQ99MGHxAw0XZCDiUId9Yok4zNg60N3hCALnh8KsjBI/ocMstjDDTFThNweIJAw==}
     engines: {node: '>=22.13'}
 
-  adm-zip@0.6.1:
-    resolution: {integrity: sha512-Xwrja8nx9e5o2N1my4DsKCeKpdrnACyr1wtbPxBDgGzKzKyE9kRtBFA8mWldI+RVlD7CBZNWY/wQ2+ydwOR6kQ==}
+  adm-zip@0.7.2:
+    resolution: {integrity: sha512-CJF4QmAfkrlQOAiIspSQ7q7YKDJBRrWfl3Su+X2+icwjRR9s6n/3ImYIhKnFF8yUJM19SDEaTn0XXciQdN6bwQ==}
     engines: {node: '>=14.0'}
 
   balanced-match@4.0.4:
@@ -1319,7 +1319,7 @@ snapshots:
       cmd-extension: 1.0.2
       graceful-fs: 4.2.12
 
-  adm-zip@0.6.1: {}
+  adm-zip@0.7.2: {}
 
   balanced-match@4.0.4: {}
 
