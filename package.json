@@ -37,7 +37,7 @@
         "dprint-plugin-yaml": "0.6.0",
         "oxlint": "^1.99.0",
         "oxlint-tsgolint": "^7.1.2000",
-        "rimraf": "^6.1.6",
+        "rimraf": "^6.1.7",
         "typescript": "^7.1.2"
     },
     "packageManager": "pnpm@12.31.0+sha512.90cdfee8c65ef9820815252693b0ca14d16bb15283fb5729d82b37dc33c46f69a0dc2539c0cca8a7f737a5a1e20a351d630611ce0809504f824daa7e36f4b9d0",
