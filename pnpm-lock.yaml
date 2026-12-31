@@ -205,8 +205,8 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0
       '@dprint/json':
-        specifier: 0.28.3
-        version: 0.28.3
+        specifier: 0.28.4
+        version: 0.28.4
       '@dprint/markdown':
         specifier: 0.31.1
         version: 0.31.1
@@ -342,8 +342,8 @@ packages:
     cpu: [x64]
     os: [freebsd]
 
-  '@dprint/json@0.28.3':
-    resolution: {integrity: sha512-cUZTm9xqsJtYqmmnr+UQPb9HEEeWDBPJKGDq4Ju6ZPmIaTg3ziHROHzng/Vvun1oGTtG6aVIzXVoMQlMDyt+Sw==}
+  '@dprint/json@0.28.4':
+    resolution: {integrity: sha512-i8vrZc7YnZUbLjNn1ZM5sCCwmhixuapYFi9FUcxN6zAGZcl42w6cOJaR2uz0MvM6fSS4ORDl9zGahPnY7Aivqg==}
 
   '@dprint/linux-arm64-glibc@0.67.2':
     resolution: {integrity: sha512-dvLeZ59HC7rG7cpRK/KjCizQXdNfE7pdRaEzGFbDjS7RUchcYR37N7Ps7CVSmhppdAHmDFIe5hZ9rQiBMCVWGg==}
@@ -1100,7 +1100,7 @@ snapshots:
   '@dprint/freebsd-x64@0.67.2':
     optional: true
 
-  '@dprint/json@0.28.3': {}
+  '@dprint/json@0.28.4': {}
 
   '@dprint/linux-arm64-glibc@0.67.2':
     optional: true

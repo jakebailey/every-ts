@@ -27,7 +27,7 @@
     },
     "devDependencies": {
         "@changesets/cli": "^3.2.0",
-        "@dprint/json": "0.28.3",
+        "@dprint/json": "0.28.4",
         "@dprint/markdown": "0.31.1",
         "@dprint/typescript": "0.104.2",
         "@tsconfig/node22": "^22.0.8",
